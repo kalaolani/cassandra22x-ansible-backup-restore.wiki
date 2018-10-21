@@ -1,4 +1,4 @@
-# cassandra22x ansible backup restore Wiki Home
+# cassandra22x ansible backup restore
 
 Welcome to the cassandra22x-ansible-backup-restore wiki!
 
