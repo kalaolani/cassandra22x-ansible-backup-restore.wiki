@@ -61,10 +61,20 @@ ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_restore_src_dest_cl
 ```
 ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_restore_src_dest_cluster_snapshot_copy_ring_for_keyspace.yml --extra-vars "target=ansible_inventory_hosts snapshot_keyspace_yml=snapshot_keyspace_yml"
 ```
-3. Clean up after restoring the last keyspace
+3. Clean up the snapshot
 ```
 ansible-playbook /etc/ansible/playbooks/cassandra22x/role_test_restore_src_dest_cluster_snapshot_clean_up.yml --extra-vars "target=ansible_inventory_hosts snapshot_yml=snapshot_yml src_cluster_node_map_dict=true|false" 
 ```
+## Playbooks to copy a token ring and keyspaces from a src cluster to a new dest cluster using the cassandra22x_src_cluster_node_map_dict variable to map many src nodes to 1 or more dest node(s) supporting src and dest cluster with different typologies.
+
+1. Restore a src cluster keyspace schema to a dest cluster wo/ identical ring
+operate_restore_src_dest_cluster_snapshot_for_keyspace_using_map_dict.yml
+
+2. Restore a src cluster keyspace data into a dest cluster new schema wo/ identical ring
+operate_restore_src_dest_cluster_snapshot_for_keyspace_sstableloadeer_using_map_dict.yml
+
+3. Clean up the snapshot
+operate_restore_src_dest_cluster_snapshot_clean_up.yml
 
 # Repair Automation Playbooks
 ## Playbook to run a rolling full partitioner-range repair.
