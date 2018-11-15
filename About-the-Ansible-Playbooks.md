@@ -484,9 +484,11 @@ All of these playbooks require ansible yaml metadata existence and the proper st
 operate_restore_local_snapshot_keyspace.yml - this playbook will restore a cassandra keyspace snapshot to a live keyspace when the src and dest cluster are the same
 
 notes: 
+* ansible yamls must be available
 * make sure to start all writers and truncate the tables before executing
-* or 
+* or
 * make sure to gracefully stop the cluster and remove all live sstable files for all tables and start the cluster before executing
+
 
 ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_restore_local_snapshot_keyspace.yml --extra-vars "target=ansible_inventory_hosts snapshot_keyspace_yml=snapshot_keyspace_yml"
 
@@ -500,6 +502,7 @@ operate_restore_local_snapshot_keyspace_new_schema.yml - this playbook will rest
 
 notes: 
 * make sure to drop the keyspace before executing
+* ansible yamls must be available
 
 ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_restore_local_snapshot_keyspace_new_schema.yml --extra-vars "target=ansible_inventory_hosts snapshot_keyspace_yml=snapshot_keyspace_yml"
 
@@ -513,6 +516,7 @@ operate_restore_local_archive_snapshot_keyspace_new_schema.yml - this playbook w
 
 notes: 
 * make sure to drop the keyspace before executing
+* ansible yamls must be available
 
 ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_restore_local_archive_snapshot_keyspace_new_schema.yml --extra-vars "target=ansible_inventory_hosts snapshot_keyspace_yml=snapshot_keyspace_yml"
 
@@ -523,45 +527,129 @@ ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_restore_local_archi
 
 ### Playbook to restore a remote archived cassandra snapshot to a new schema on the same cluster (nodes)
 operate_restore_remote_archive_snapshot_keyspace_new_schema.yml
-note: ansible yamls must be available
+notes: 
+* make sure to drop the keyspace before executing
+* ansible yamls must be available
 
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_restore_remote_archive_snapshot_keyspace_new_schema.yml --extra-vars "target=ansible_inventory_hosts snapshot_keyspace_yml=snapshot_keyspace_yml"
 
-## Restore Automation Playbooks Single Cluster
-All of these playbooks require ansible yaml metadata existence and the proper state of the live snapshot or local archive snapshot.
-
-
-### Playbooks to copy a token ring and keyspaces from a src cluster to a new dest cluster.
-1. Restore the token ring
+Exmaple:
 ```
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_restore_remote_archive_snapshot_keyspace_new_schema.yml --extra-vars "target=cluster22 snapshot_keyspace_yml=snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0_killrvideo.yml"
+```
+
+## Restore Automation Playbooks Between Clusters
+All of these playbooks require ansible yaml metadata existence and the proper state of the source cluster remote archive snapshot for access by the target cluster nodes.
+
+There are three basic scenarios for restroing a foreign cluster (source cluster) to another cluster (destination cluster) of the same or differing topologies.
+Same Topology Approaches...
+1. Copy the Ring from the src cluster to a "new" dest cluster then restore keyspaces from the src cluster remote archive snapshot to the dest cluster. This approach requires a matching topology for the source and destinaton clusters.
+2. Create a new schema for a keyspace and then use sstableloader to load src cluster sstables from ALL nodes to an exsiting dest cluster. This approach requires a matching topology for the source and destinaton clusters and requires a dest cluster than can handle a loader running per dest cluster node without causing issues.
+Differing Topology Approach...
+3. Create a new schema for a keyspace and then use sstableloader to load src cluster sstables from ALL nodes to an exsiting dest cluster. This approach requires a matching topology for the source and destinaton clusters and requires a dest cluster than can handle a loader running per dest cluster node without causing issues.
+
+Important Note: While 2 and 3 are identical in summary, the variable setup for node mapping is quite different.
+
+### Playbooks to copy a token ring and keyspace(s) from a src cluster to a new dest cluster (same topology)
+Copy the Ring from the src cluster to a "new" dest cluster then restore keyspaces from the src cluster remote archive snapshot to the dest cluster. This approach requires a matching topology for the source and destinaton clusters. This requires the use of three playbooks.
+
+For the example below, cluster22 is configured as the src cluster, and cluster220 is configured as the dest cluster.
+
+TODO ... document how to on variables.
+
+1. Restore the token ring playbook
 ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_restore_src_dest_cluster_snapshot_copy_ring.yml --extra-vars "target=ansible_inventory_hosts snapshot_yml=snapshot_yml"
+
+Exmaple:
+
 ```
-2. Restore keyspaces
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_restore_src_dest_cluster_snapshot_copy_ring.yml --extra-vars "target=cluster220 snapshot_keyspace_yml=snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0_killrvideo.yml"
 ```
+
+2. Restore keyspaces (repeat this step for each keyspace you wish to restore)
 ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_restore_src_dest_cluster_snapshot_copy_ring_for_keyspace.yml --extra-vars "target=ansible_inventory_hosts snapshot_keyspace_yml=snapshot_keyspace_yml"
+
+Exmaple:
+
 ```
-3. Clean up the snapshot
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_restore_src_dest_cluster_snapshot_copy_ring_for_keyspace.yml --extra-vars "target=cluster220 snapshot_keyspace_yml=snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0_killrvideo.yml"
 ```
-ansible-playbook /etc/ansible/playbooks/cassandra22x/role_test_restore_src_dest_cluster_snapshot_clean_up.yml --extra-vars "target=ansible_inventory_hosts snapshot_yml=snapshot_yml src_cluster_node_map_dict=true|false" 
+
+3. Clean up the snapshot (after all keyspaces are restore clean up the src cluster snapshot files from the dest cluster)
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_restore_src_dest_cluster_snapshot_clean_up.yml --extra-vars "target=ansible_inventory_hosts snapshot_yml=snapshot_yml src_cluster_node_map_dict=true|false" 
+
+Exmaple:
+
 ```
-### Playbooks to copy a token ring and keyspaces from a src cluster to a new dest cluster using the cassandra22x_src_cluster_node_map_dict variable to map many src nodes to 1 or more dest node(s) supporting src and dest cluster with different typologies.
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_restore_src_dest_cluster_snapshot_clean_up.yml --extra-vars "target=cluster220 snapshot_keyspace_yml=snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0_killrvideo.yml src_cluster_node_map_dict=false" 
+```
+
+note: Always set src_cluster_node_map_dict=false, when the src and dest cluster have matching topologies.
+
+### Playbooks copy (a) keyspace(s) from a src cluster to a new dest cluster (same topology)
+Copying one or more keyspaces from a src cluster remote archive snapshot to the dest cluster. This approach requires a matching topology for the source and destinaton clusters. This requires the use of three playbooks.
+
+TODO ... document how to on variables.
+
+1. Restore the required metadata
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_restore_src_dest_cluster_snapshot_logs.yml --extra-vars "target=ansible_inventory_hosts snapshot_yml=snapshot_yml"
+
+Exmaple:
+
+```
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_restore_src_dest_cluster_snapshot_logs.yml --extra-vars "target=cluster220 snapshot_keyspace_yml=snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0_killrvideo.yml"
+```
+
+2. Restore the required metadata
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_restore_src_dest_cluster_snapshot_for_keyspace.yml --extra-vars "target=ansible_inventory_hosts snapshot_keyspace_yml=snapshot_keyspace_yml"
+
+Exmaple:
+
+```
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_restore_src_dest_cluster_snapshot_for_keyspace.yml --extra-vars "target=cluster220 snapshot_keyspace_yml=snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0_killrvideo.yml"
+```
+
+3. Clean up the snapshot (after all keyspaces are restore clean up the src cluster snapshot files from the dest cluster)
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_restore_src_dest_cluster_snapshot_clean_up.yml --extra-vars "target=ansible_inventory_hosts snapshot_yml=snapshot_yml src_cluster_node_map_dict=true|false" 
+
+Exmaple:
+
+```
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_restore_src_dest_cluster_snapshot_clean_up.yml --extra-vars "target=cluster220 snapshot_keyspace_yml=snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0_killrvideo.yml src_cluster_node_map_dict=false" 
+```
+
+note: Always set src_cluster_node_map_dict=false, when the src and dest cluster have matching topologies.
+
+### Playbooks copy (a) keyspace(s) from a src cluster to a new dest cluster (different topologies)
+Using the cassandra22x_src_cluster_node_map_dict variable to map many src nodes to 1 or more dest node(s) supporting src and dest cluster with different typologies.
+
+Example: cluster220 (cass10, cass20, cass30 nodes) is the src cluster and clusterx (cassx node) is the dest cluster.
+
+TODO ... document how to on variables.
 
 1. Restore a src cluster keyspace schema to a dest cluster wo/ identical ring
-operate_restore_src_dest_cluster_snapshot_for_keyspace_using_map_dict.yml
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_restore_src_dest_cluster_snapshot_for_keyspace_using_map_dict.yml --extra-vars "target=ansible_inventory_hosts snapshot_keyspace_yml=snapshot_keyspace_yml"
+
+Example:
+```
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_restore_src_dest_cluster_snapshot_for_keyspace_using_map_dict.yml --extra-vars "target=clusterx snapshot_keyspace_yml=snapshot_0e43736d-8a81-45a3-a407-8a011617e624_killrvideo.yml"
+```
 
 2. Restore a src cluster keyspace data into a dest cluster new schema wo/ identical ring
-operate_restore_src_dest_cluster_snapshot_for_keyspace_sstableloadeer_using_map_dict.yml
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_restore_src_dest_cluster_snapshot_for_keyspace_sstableloadeer_using_map_dict.yml --extra-vars "target=ansible_inventory_hosts snapshot_keyspace_yml=snapshot_keyspace_yml"
+
+Example:
+```
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_restore_src_dest_cluster_snapshot_for_keyspace_sstableloadeer_using_map_dict.yml --extra-vars "target=clusterx snapshot_keyspace_yml=snapshot_0e43736d-8a81-45a3-a407-8a011617e624_killrvideo.yml"
+```
 
 3. Clean up the snapshot
-operate_restore_src_dest_cluster_snapshot_clean_up.yml
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_restore_src_dest_cluster_snapshot_clean_up.yml --extra-vars "target=ansible_inventory_hosts snapshot_yml=snapshot_yml src_cluster_node_map_dict=true|false" 
 
-### Playbook to [short desc]
-/etc/ansible/playbooks/cassandra22x/playbook.yml
+Exmaple:
 
-ansible-playbook /etc/ansible/playbooks/cassandra22x/playbook.yml --extra-vars "target=ansible_inventory_hosts"
-
-* Replace target=ansible_inventory_hosts with the ansible inventory group.
-
-Example: 
 ```
-ansible-playbook /etc/ansible/playbooks/cassandra22x/playbook.yml --extra-vars "target=ansible_inventory_hosts"
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_restore_src_dest_cluster_snapshot_clean_up.yml --extra-vars "--extra-vars "target=clusterx snapshot_keyspace_yml=snapshot_0e43736d-8a81-45a3-a407-8a011617e624_killrvideo.yml src_cluster_node_map_dict=true"
 ```
+
+note: Always set src_cluster_node_map_dict=true, when the src and dest cluster have topologies are different.
