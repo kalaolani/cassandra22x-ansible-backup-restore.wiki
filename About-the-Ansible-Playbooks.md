@@ -482,10 +482,12 @@ All of these playbooks require ansible yaml metadata existence and the proper st
 
 ### Playbook to restore a cassandra snapshot on the same cluster (nodes)
 operate_restore_local_snapshot_keyspace.yml - this playbook will restore a cassandra keyspace snapshot to a live keyspace when the src and dest cluster are the same
+
 notes: 
-    - make sure to start all writers and truncate the tables before executing
-    -or-
-    - make sure to gracefully stop the cluster and remove all live sstable files for all tables and start the cluster before executing
+* make sure to start all writers and truncate the tables before executing
+* or 
+* make sure to gracefully stop the cluster and remove all live sstable files for all tables and start the cluster before executing
+
 ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_restore_local_snapshot_keyspace.yml --extra-vars "target=ansible_inventory_hosts snapshot_keyspace_yml=snapshot_keyspace_yml"
 
 Example:
@@ -495,8 +497,10 @@ ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_restore_local_snaps
     
 ### Playbook to restore a cassandra snapshot to a new schema on the same cluster (nodes)
 operate_restore_local_snapshot_keyspace_new_schema.yml - this playbook will restore a cassandra snapshot to a keyspace when the src and dest cluster are the same
+
 notes: 
-    - make sure to drop the keyspace before executing
+* make sure to drop the keyspace before executing
+
 ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_restore_local_snapshot_keyspace_new_schema.yml --extra-vars "target=ansible_inventory_hosts snapshot_keyspace_yml=snapshot_keyspace_yml"
 
 Exmaple:
@@ -506,8 +510,11 @@ ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_restore_local_snaps
     
 ### Playbook to restore a local archived cassandra snapshot to a new schema on the same cluster (nodes)
 operate_restore_local_archive_snapshot_keyspace_new_schema.yml - this playbook will restore a local archive snapshot to a keyspace when the src and dest cluster are the same
+
 notes: 
-    - make sure to drop the keyspace before executing
+* make sure to drop the keyspace before executing
+
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_restore_local_archive_snapshot_keyspace_new_schema.yml --extra-vars "target=ansible_inventory_hosts snapshot_keyspace_yml=snapshot_keyspace_yml"
 
 Exmaple:
 ```
