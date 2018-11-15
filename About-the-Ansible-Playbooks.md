@@ -34,9 +34,25 @@ ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_snapshot_clear.yml 
 ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_snapshot_clear_all_but_latest.yml --extra-vars "target=target=ansible_inventory_hosts"
 ```
 
-# Restore Automation Playbooks
-## Playbooks to copy a token ring and keyspaces from a src cluster to a new dest cluster.
+# Snapshot Archive Playbooks
 
+## Playbook to rsynce the local archive to the remote archive
+operate_archive_rsync.yml
+
+# Restore Automation Playbooks
+
+## Playbook to restore a cassandra snapshot on the same cluster (nodes)
+operate_restore_local_snapshot_keyspace.yml
+## Playbook to restore a cassandra snapshot to a new schema on the same cluster (nodes)
+operate_restore_local_snapshot_new_schema.yml
+## Playbook to restore a local archived cassandra snapshot to a new schema on the same cluster (nodes)
+operate_restore_local_archive_snapshot_new_schema.yml 
+note: ansible yamls must be available
+## Playbook to restore a remote archived cassandra snapshot to a new schema on the same cluster (nodes)
+operate_restore_remote_archive_snapshot_new_schema.yml
+note: ansible yamls must be available
+
+## Playbooks to copy a token ring and keyspaces from a src cluster to a new dest cluster.
 1. Restore the token ring
 ```
 ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_restore_src_dest_cluster_snapshot_copy_ring.yml --extra-vars "target=ansible_inventory_hosts snapshot_yml=snapshot_yml"
@@ -56,6 +72,9 @@ ansible-playbook /etc/ansible/playbooks/cassandra22x/role_test_restore_src_dest_
 ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_rolling_full_partitioner-range_repair_by_node.yml --extra-vars "target=target=ansible_inventory_hosts"
 ```
 * Replace target=ansible_inventory_hosts with the ansible inventory group.
+
+## Playbook to run a rolling full partitioner-range repair for a keyspace.
+operate_rolling_full_partitioner-range_repair_by_node_for_keyspace.yml
 
 # Cassandra Service Automation Playbooks
 ## Playbook to run a rolling restart of all target nodes.
