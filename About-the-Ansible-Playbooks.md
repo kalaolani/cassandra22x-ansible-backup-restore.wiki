@@ -33,12 +33,6 @@ ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_snapshot_clear.yml 
 ```
 ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_snapshot_clear_all_but_latest.yml --extra-vars "target=target=ansible_inventory_hosts"
 ```
-# Repair Automation Playbooks
-## Playbook to run a rolling full partitioner-range repair.
-```
-ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_rolling_full_partitioner-range_repair_by_node.yml --extra-vars "target=target=ansible_inventory_hosts"
-```
-* Replace target=ansible_inventory_hosts with the ansible inventory group.
 
 # Restore Automation Playbooks
 ## Playbooks to copy a token ring and keyspaces from a src cluster to a new dest cluster.
@@ -55,3 +49,20 @@ ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_restore_src_dest_cl
 ```
 ansible-playbook /etc/ansible/playbooks/cassandra22x/role_test_restore_src_dest_cluster_snapshot_clean_up.yml --extra-vars "target=ansible_inventory_hosts snapshot_yml=snapshot_yml src_cluster_node_map_dict=true|false" 
 ```
+
+# Repair Automation Playbooks
+## Playbook to run a rolling full partitioner-range repair.
+```
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_rolling_full_partitioner-range_repair_by_node.yml --extra-vars "target=target=ansible_inventory_hosts"
+```
+* Replace target=ansible_inventory_hosts with the ansible inventory group.
+
+# Cassandra Service Automation Playbooks
+## Playbook to run a rolling restart of all target nodes.
+operate_rolling_restart.yml
+## Playbook to start all target nodes.
+operate_start_cluster.yml
+## Playbook to stop all target nodes.
+operate_stop_cluster.yml
+## Playbook to restart all target nodes.
+operate_restart.yml
