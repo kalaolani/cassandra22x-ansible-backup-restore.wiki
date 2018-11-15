@@ -1,9 +1,43 @@
+# Cassandra Service Automation Playbooks
+
+## Playbook to restart all target nodes.
+/etc/ansible/playbooks/cassandra22x/operate_restart.yml
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_restart.yml --extra-vars "target=ansible_inventory_hosts"
+* Replace target=ansible_inventory_hosts with the ansible inventory group.
+```
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_restart.yml --extra-vars "target=cluster22"
+```
+
+## Playbook to run a rolling restart of all target nodes.
+/etc/ansible/playbooks/cassandra22x/operate_rolling_restart.yml
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_rolling_restart.yml --extra-vars "target=ansible_inventory_hosts"
+* Replace target=ansible_inventory_hosts with the ansible inventory group.
+```
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_rolling_restart.yml --extra-vars "target=cluster22"
+```
+
+## Playbook to start all target nodes.
+/etc/ansible/playbooks/cassandra22x/operate_start_cluster.yml
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_start_cluster.yml --extra-vars "target=ansible_inventory_hosts"
+* Replace target=ansible_inventory_hosts with the ansible inventory group.
+Example: 
+```
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_start_cluster.yml --extra-vars "target=cluster22"
+```
+
+## Playbook to stop all target nodes.
+/etc/ansible/playbooks/cassandra22x/operate_stop_cluster.yml
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_stop_cluster.yml --extra-vars "target=ansible_inventory_hosts"
+* Replace target=ansible_inventory_hosts with the ansible inventory group.
+Example: 
+```
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_stop_cluster.yml --extra-vars "target=cluster22"
+```
+
 # Snapshot Playbooks
 ## Playbook to create a snapshot.
 
-```
 ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_snapshot.yml --extra-vars "target=target=ansible_inventory_hosts snapshot_uuid=$(uuidgen)"
-```
 
 * Replace target=ansible_inventory_hosts with the ansible inventory group.
 * The extra variable snapshot_uuid=$(uuidgen) allows for a global snapshot name.
@@ -86,12 +120,15 @@ ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_rolling_full_partit
 ## Playbook to run a rolling full partitioner-range repair for a keyspace.
 operate_rolling_full_partitioner-range_repair_by_node_for_keyspace.yml
 
-# Cassandra Service Automation Playbooks
-## Playbook to run a rolling restart of all target nodes.
-operate_rolling_restart.yml
-## Playbook to start all target nodes.
-operate_start_cluster.yml
-## Playbook to stop all target nodes.
-operate_stop_cluster.yml
-## Playbook to restart all target nodes.
-operate_restart.yml
+
+## Playbook to [short desc]
+/etc/ansible/playbooks/cassandra22x/playbook.yml
+
+ansible-playbook /etc/ansible/playbooks/cassandra22x/playbook.yml --extra-vars "target=ansible_inventory_hosts"
+
+* Replace target=ansible_inventory_hosts with the ansible inventory group.
+
+Example: 
+```
+ansible-playbook /etc/ansible/playbooks/cassandra22x/playbook.yml --extra-vars "target=ansible_inventory_hosts"
+```
