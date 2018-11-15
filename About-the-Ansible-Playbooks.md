@@ -39,3 +39,19 @@ ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_snapshot_clear_all_
 ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_rolling_full_partitioner-range_repair_by_node.yml --extra-vars "target=target=ansible_inventory_hosts"
 ```
 * Replace target=ansible_inventory_hosts with the ansible inventory group.
+
+# Restore Automation Playbooks
+## Playbooks to copy a token ring and keyspaces from a src cluster to a new dest cluster.
+
+1. Restore the token ring
+```
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_restore_src_dest_cluster_snapshot_copy_ring.yml --extra-vars "target=ansible_inventory_hosts snapshot_yml=snapshot_yml"
+```
+2. Restore keyspaces
+```
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_restore_src_dest_cluster_snapshot_copy_ring_for_keyspace.yml --extra-vars "target=ansible_inventory_hosts snapshot_keyspace_yml=snapshot_keyspace_yml"
+```
+3. Clean up after restoring the last keyspace
+```
+ansible-playbook /etc/ansible/playbooks/cassandra22x/role_test_restore_src_dest_cluster_snapshot_clean_up.yml --extra-vars "target=ansible_inventory_hosts snapshot_yml=snapshot_yml src_cluster_node_map_dict=true|false" 
+```
