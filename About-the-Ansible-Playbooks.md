@@ -117,15 +117,147 @@ Where {{ inventory_hostname }} for the example is repeated for the following nod
 * cass2.deltakappa.com
 * cass3.deltakappa.com
 
+Sample nodetool listsnapshots output for cluster22 showing the snapshot.
+```
+[root@cass1 ~]# nodetool listsnapshots
+Snapshot Details:
+Snapshot name       Keyspace name                Column family name           True size          Size on disk
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3system_distributed           parent_repair_history        0 bytes            602.83 KB
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3system_distributed           repair_history               24.08 MB           24.08 MB
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3killrvideo                   comments_by_user             0 bytes            45.78 MB
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3killrvideo                   video_playback_stats         0 bytes            13 bytes
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3killrvideo                   video_rating                 0 bytes            13 bytes
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3killrvideo                   videos                       0 bytes            445.17 KB
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3killrvideo                   tags_by_letter               0 bytes            13 bytes
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3killrvideo                   user_credentials             0 bytes            13 bytes
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3killrvideo                   video_ratings_by_user        0 bytes            2.16 MB
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3killrvideo                   video_recommendations        0 bytes            13 bytes
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3killrvideo                   video_event                  0 bytes            13 bytes
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3killrvideo                   users                        0 bytes            3.16 MB
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3killrvideo                   comments_by_video            0 bytes            44.97 MB
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3killrvideo                   video_ratings                0 bytes            87.21 KB
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3killrvideo                   videos_by_tag                0 bytes            640.07 KB
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3killrvideo                   video_recommendations_by_video0 bytes            13 bytes
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3killrvideo                   user_videos                  0 bytes            70.96 KB
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3killrvideo                   latest_videos                0 bytes            13 bytes
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3system_auth                  roles                        0 bytes            13 bytes
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3system_auth                  role_members                 0 bytes            13 bytes
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3system_auth                  resource_role_permissons_index0 bytes            13 bytes
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3system_auth                  role_permissions             0 bytes            13 bytes
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3system_traces                sessions                     0 bytes            13 bytes
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3system_traces                events                       0 bytes            13 bytes
+```
+
 ### Playbooks to view snapshot metadata required to run other playbooks.
+
+operate_snapshot_get_all.yml - Playbook to get all snapshots based on ansible yaml metadata existence
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_snapshot_get_all.yml --extra-vars "target=ansible_inventory_hosts"
+
+Example:
 ```
-ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_snapshot_get_metadata.yml --extra-vars "target=target=ansible_inventory_hosts"
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_snapshot_get_all.yml --extra-vars "target=cluster22"
 ```
+Partial Example Output:
 ```
-ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_snapshot_get_all.yml --extra-vars "target=target=ansible_inventory_hosts"
+PLAY [cluster22] ***********************************************************************************************************************************************************************************
+...
+TASK [show snapshot_yml_list per cassandra node] ***************************************************************************************************************************************************
+ok: [cass1.deltakappa.com] => {
+    "msg": [
+        "/etc/ansible/roles/cassandra22x_restore/vars/cluster22/cass1.deltakappa.com/snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0.yml",
+        "/etc/ansible/roles/cassandra22x_restore/vars/cluster22/cass1.deltakappa.com/snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3.yml",
+        "/etc/ansible/roles/cassandra22x_restore/vars/cluster22/cass1.deltakappa.com/snapshot_8b23fa9e-d07f-41e2-9f19-2e037cbf7be9.yml"
+    ]
+}
+ok: [cass2.deltakappa.com] => {
+    "msg": [
+        "/etc/ansible/roles/cassandra22x_restore/vars/cluster22/cass2.deltakappa.com/snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0.yml",
+        "/etc/ansible/roles/cassandra22x_restore/vars/cluster22/cass2.deltakappa.com/snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3.yml",
+        "/etc/ansible/roles/cassandra22x_restore/vars/cluster22/cass2.deltakappa.com/snapshot_8b23fa9e-d07f-41e2-9f19-2e037cbf7be9.yml"
+    ]
+}
+ok: [cass3.deltakappa.com] => {
+    "msg": [
+        "/etc/ansible/roles/cassandra22x_restore/vars/cluster22/cass3.deltakappa.com/snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0.yml",
+        "/etc/ansible/roles/cassandra22x_restore/vars/cluster22/cass3.deltakappa.com/snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3.yml",
+        "/etc/ansible/roles/cassandra22x_restore/vars/cluster22/cass3.deltakappa.com/snapshot_8b23fa9e-d07f-41e2-9f19-2e037cbf7be9.yml"
+    ]
+}
+
+PLAY RECAP *****************************************************************************************************************************************************************************************
+cass1.deltakappa.com       : ok=4    changed=0    unreachable=0    failed=0
+cass2.deltakappa.com       : ok=4    changed=0    unreachable=0    failed=0
+cass3.deltakappa.com       : ok=4    changed=0    unreachable=0    failed=0
 ```
+
+operate_snapshot_get_for_yml.yml - Playbook to get specific snapshot yaml metadata
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_snapshot_get_for_yml.yml --extra-vars "target=ansible_inventory_hosts snapshot_yml=snapshot_yml.yml"
+
+Example:
 ```
-ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_snapshot_get_for_yml.yml --extra-vars "target=target=ansible_inventory_hosts snapshot_yml=snapshot_yml"
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_snapshot_get_for_yml.yml --extra-vars "target=cluster22 snapshot_yml=snapshot_8b23fa9e-d07f-41e2-9f19-2e037cbf7be9.yml"
+```
+Partial Example Output:
+```
+...
+TASK [show keyspaces in snapshot snapshot_8b23fa9e-d07f-41e2-9f19-2e037cbf7be9] ********************************************************************************************************************
+ok: [cass1.deltakappa.com -> 127.0.0.1] => {
+    "msg": [
+        "killrvideo",
+        "system_auth",
+        "system_distributed",
+        "system",
+        "system_traces"
+    ]
+}
+ok: [cass2.deltakappa.com -> 127.0.0.1] => {
+    "msg": [
+        "killrvideo",
+        "system_auth",
+        "system_distributed",
+        "system",
+        "system_traces"
+    ]
+}
+ok: [cass3.deltakappa.com -> 127.0.0.1] => {
+    "msg": [
+        "killrvideo",
+        "system_auth",
+        "system_distributed",
+        "system",
+        "system_traces"
+    ]
+}
+...
+```
+
+operate_snapshot_get_metadata.yml - Finds the most recent snapshot and show some basic metadata
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_snapshot_get_metadata.yml --extra-vars "target=ansible_inventory_hosts"
+
+Example:
+```
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_snapshot_get_metadata.yml --extra-vars "target=cluster22"
+```
+Partial Example Output:
+```
+...
+TASK [find the current most recent snapshot_yml] ********************************************************************************************************************************************************************
+ok: [cass1.deltakappa.com -> 127.0.0.1]
+
+TASK [include the /etc/ansible/roles/cassandra22x_restore/vars/cluster22/cass1.deltakappa.com/snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0.yml vars] ***************************************************************
+ok: [cass1.deltakappa.com -> 127.0.0.1]
+
+TASK [show keyspaces in snapshot snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0] *************************************************************************************************************************************
+ok: [cass1.deltakappa.com -> 127.0.0.1] => {
+    "msg": [
+        "killrvideo",
+        "system_auth",
+        "system_distributed",
+        "system",
+        "system_traces"
+    ]
+}
+...
 ```
 
 ### Playbooks to clear snapshots.
