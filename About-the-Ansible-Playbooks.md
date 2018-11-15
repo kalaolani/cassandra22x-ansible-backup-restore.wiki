@@ -2,7 +2,7 @@
 
 ## Cassandra Automation Playbooks
 
-### Playbook to restart all target nodes.
+### Playbook to restart all target nodes
 /etc/ansible/playbooks/cassandra22x/operate_restart.yml
 ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_restart.yml --extra-vars "target=ansible_inventory_hosts"
 * Replace target=ansible_inventory_hosts with the ansible inventory group.
@@ -10,7 +10,7 @@ ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_restart.yml --extra
 ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_restart.yml --extra-vars "target=cluster22"
 ```
 
-### Playbook to run a rolling restart of all target nodes.
+### Playbook to run a rolling restart of all target nodes
 /etc/ansible/playbooks/cassandra22x/operate_rolling_restart.yml
 ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_rolling_restart.yml --extra-vars "target=ansible_inventory_hosts"
 * Replace target=ansible_inventory_hosts with the ansible inventory group.
@@ -18,7 +18,7 @@ ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_rolling_restart.yml
 ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_rolling_restart.yml --extra-vars "target=cluster22"
 ```
 
-### Playbook to start all target nodes.
+### Playbook to start all target nodes
 /etc/ansible/playbooks/cassandra22x/operate_start_cluster.yml
 ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_start_cluster.yml --extra-vars "target=ansible_inventory_hosts"
 * Replace target=ansible_inventory_hosts with the ansible inventory group.
@@ -26,7 +26,7 @@ ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_start_cluster.yml -
 ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_start_cluster.yml --extra-vars "target=cluster22"
 ```
 
-### Playbook to stop all target nodes.
+### Playbook to stop all target nodes
 /etc/ansible/playbooks/cassandra22x/operate_stop_cluster.yml
 ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_stop_cluster.yml --extra-vars "target=ansible_inventory_hosts"
 * Replace target=ansible_inventory_hosts with the ansible inventory group.
@@ -57,7 +57,7 @@ ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_rolling_full_partit
 
 ## Snapshot Automation Playbooks
 
-### Playbook to create a snapshot.
+### Playbook to create a snapshot
 /etc/ansible/playbooks/cassandra22x/operate_snapshot.yml
 ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_snapshot.yml --extra-vars "target=target=ansible_inventory_hosts snapshot_uuid=$(uuidgen)"
 * Replace target=ansible_inventory_hosts with the ansible inventory group.
@@ -148,7 +148,7 @@ snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3system_traces                sessio
 snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3system_traces                events                       0 bytes            13 bytes
 ```
 
-### Playbooks to view snapshot metadata required to run other playbooks.
+### Playbooks to view snapshot metadata required to run other playbooks
 
 operate_snapshot_get_all.yml - Playbook to get all snapshots based on ansible yaml metadata existence
 ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_snapshot_get_all.yml --extra-vars "target=ansible_inventory_hosts"
@@ -260,15 +260,219 @@ ok: [cass1.deltakappa.com -> 127.0.0.1] => {
 ...
 ```
 
-### Playbooks to clear snapshots.
+### Playbooks to clear snapshots
+#### clear specific
+operate_snapshot_clear.yml - clears the snapshot (for all keyspaces) from cassandra, {{ cassandra22x_local_archive_path }}, and {{ cassandra22x_log_path }}
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_snapshot_clear.yml --extra-vars "target=cluster22 snapshot_yml=snapshot_yml"
+
+Example:
 ```
-ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_snapshot_clear.yml --extra-vars "target=target=ansible_inventory_hosts snapshot_yml=snapshot_yml"
-```
-```
-ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_snapshot_clear_all_but_latest.yml --extra-vars "target=target=ansible_inventory_hosts"
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_snapshot_clear.yml --extra-vars "target=cluster22 snapshot_yml=snapshot_8b23fa9e-d07f-41e2-9f19-2e037cbf7be9.yml"
 ```
 
-### Playbook to rsynce the local archive to the remote archive
+Example to see that the snapshot is removed from ansible vars:
+```
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_snapshot_get_all.yml --extra-vars "target=cluster22"
+```
+```
+ok: [cass1.deltakappa.com] => {
+    "msg": [
+        "/etc/ansible/roles/cassandra22x_restore/vars/cluster22/cass1.deltakappa.com/snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0.yml",
+        "/etc/ansible/roles/cassandra22x_restore/vars/cluster22/cass1.deltakappa.com/snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3.yml"
+    ]
+}
+ok: [cass2.deltakappa.com] => {
+    "msg": [
+        "/etc/ansible/roles/cassandra22x_restore/vars/cluster22/cass2.deltakappa.com/snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0.yml",
+        "/etc/ansible/roles/cassandra22x_restore/vars/cluster22/cass2.deltakappa.com/snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3.yml"
+    ]
+}
+ok: [cass3.deltakappa.com] => {
+    "msg": [
+        "/etc/ansible/roles/cassandra22x_restore/vars/cluster22/cass3.deltakappa.com/snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0.yml",
+        "/etc/ansible/roles/cassandra22x_restore/vars/cluster22/cass3.deltakappa.com/snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3.yml"
+    ]
+}
+```
+
+Example to see that the snapshot is removed from cassandra:
+```
+[root@ansible ~]# ansible cluster22 -a "nodetool listsnapshots"
+cass2.deltakappa.com | CHANGED | rc=0 >>
+Snapshot Details:
+Snapshot name       Keyspace name                Column family name           True size          Size on disk
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3system_distributed           parent_repair_history        0 bytes            602.83 KB
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3system_distributed           repair_history               23.99 MB           23.99 MB
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3killrvideo                   comments_by_user             0 bytes            45.78 MB
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3killrvideo                   video_playback_stats         0 bytes            13 bytes
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3killrvideo                   video_rating                 0 bytes            13 bytes
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3killrvideo                   videos                       0 bytes            445.17 KB
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3killrvideo                   tags_by_letter               0 bytes            13 bytes
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3killrvideo                   user_credentials             0 bytes            13 bytes
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3killrvideo                   video_ratings_by_user        0 bytes            2.16 MB
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3killrvideo                   video_recommendations        0 bytes            13 bytes
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3killrvideo                   video_event                  0 bytes            13 bytes
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3killrvideo                   users                        0 bytes            3.16 MB
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3killrvideo                   comments_by_video            0 bytes            44.97 MB
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3killrvideo                   video_ratings                0 bytes            87.21 KB
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3killrvideo                   videos_by_tag                0 bytes            640.07 KB
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3killrvideo                   video_recommendations_by_video0 bytes            13 bytes
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3killrvideo                   user_videos                  0 bytes            70.96 KB
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3killrvideo                   latest_videos                0 bytes            13 bytes
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3system_auth                  roles                        0 bytes            4.81 KB
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3system_auth                  role_members                 0 bytes            13 bytes
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3system_auth                  resource_role_permissons_index0 bytes            13 bytes
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3system_auth                  role_permissions             0 bytes            13 bytes
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3system_traces                sessions                     0 bytes            9.93 KB
+snapshot_b7a1189a-b10c-4e6b-81b1-d3a94ab260e3system_traces                events                       0 bytes            65.28 KB
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0system_distributed           parent_repair_history        0 bytes            602.83 KB
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0system_distributed           repair_history               0 bytes            23.26 MB
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0killrvideo                   comments_by_user             0 bytes            45.78 MB
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0killrvideo                   video_playback_stats         0 bytes            13 bytes
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0killrvideo                   video_rating                 0 bytes            13 bytes
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0killrvideo                   videos                       0 bytes            445.17 KB
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0killrvideo                   tags_by_letter               0 bytes            13 bytes
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0killrvideo                   user_credentials             0 bytes            13 bytes
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0killrvideo                   video_ratings_by_user        0 bytes            2.16 MB
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0killrvideo                   video_recommendations        0 bytes            13 bytes
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0killrvideo                   video_event                  0 bytes            13 bytes
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0killrvideo                   users                        0 bytes            3.16 MB
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0killrvideo                   comments_by_video            0 bytes            44.97 MB
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0killrvideo                   video_ratings                0 bytes            87.21 KB
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0killrvideo                   videos_by_tag                0 bytes            640.07 KB
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0killrvideo                   video_recommendations_by_video0 bytes            13 bytes
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0killrvideo                   user_videos                  0 bytes            70.96 KB
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0killrvideo                   latest_videos                0 bytes            13 bytes
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0system_auth                  roles                        0 bytes            4.81 KB
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0system_auth                  role_members                 0 bytes            13 bytes
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0system_auth                  resource_role_permissons_index0 bytes            13 bytes
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0system_auth                  role_permissions             0 bytes            13 bytes
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0system_traces                sessions                     0 bytes            9.93 KB
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0system_traces                events                       0 bytes            65.28 KB
+
+Total TrueDiskSpaceUsed: 23.99 MB
+
+[same for the other 2 nodes]
+...
+```
+
+Example to see that the {{ cassandra22x_local_archive_path }} is cleared for the snapshot:
+```
+[root@ansible ~]# ansible cluster22 -m shell -a "find {{ cassandra22x_local_archive_path }} -name '*snapshot_8b23fa9e-d07f-41e2-9f19-2e037cbf7be9*'"
+cass1.deltakappa.com | CHANGED | rc=0 >>
+
+
+cass3.deltakappa.com | CHANGED | rc=0 >>
+
+
+cass2.deltakappa.com | CHANGED | rc=0 >>
+```
+
+Example to see that the {{ cassandra22x_log_path }} is cleared for the snapshot:
+```
+[root@ansible ~]# ansible cluster22 -m shell -a "find {{ cassandra22x_log_path }} -name '*snapshot_8b23fa9e-d07f-41e2-9f19-2e037cbf7be9*'"
+cass2.deltakappa.com | CHANGED | rc=0 >>
+
+
+cass3.deltakappa.com | CHANGED | rc=0 >>
+
+
+cass1.deltakappa.com | CHANGED | rc=0 >>
+```
+
+#### clear all but the latest
+operate_snapshot_clear_all_but_latest.yml - clears the snapshot (for all keyspaces) from cassandra, {{ cassandra22x_local_archive_path }}, and {{ cassandra22x_log_path }}
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_snapshot_clear_all_but_latest.yml --extra-vars "target=ansible_inventory_hosts"
+
+```
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_snapshot_clear_all_but_latest.yml --extra-vars "target=cluster22"
+```
+
+Example to see that the snapshot is removed from ansible vars:
+```
+ansible-playbook /etc/ansible/playbooks/cassandra22x/operate_snapshot_get_all.yml --extra-vars "target=cluster22"
+...
+ok: [cass1.deltakappa.com] => {
+    "msg": [
+        "/etc/ansible/roles/cassandra22x_restore/vars/cluster22/cass1.deltakappa.com/snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0.yml"
+    ]
+}
+ok: [cass2.deltakappa.com] => {
+    "msg": [
+        "/etc/ansible/roles/cassandra22x_restore/vars/cluster22/cass2.deltakappa.com/snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0.yml"
+    ]
+}
+ok: [cass3.deltakappa.com] => {
+    "msg": [
+        "/etc/ansible/roles/cassandra22x_restore/vars/cluster22/cass3.deltakappa.com/snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0.yml"
+    ]
+}
+...
+```
+
+Example to see that the snapshot is removed from cassandra:
+```
+[root@ansible ~]# ansible cluster22 -a "nodetool listsnapshots"
+cass1.deltakappa.com | CHANGED | rc=0 >>
+Snapshot Details:
+Snapshot name       Keyspace name                Column family name           True size          Size on disk
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0system_distributed           parent_repair_history        0 bytes            602.83 KB
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0system_distributed           repair_history               0 bytes            23.55 MB
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0killrvideo                   comments_by_user             0 bytes            45.78 MB
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0killrvideo                   video_playback_stats         0 bytes            13 bytes
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0killrvideo                   video_rating                 0 bytes            13 bytes
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0killrvideo                   videos                       0 bytes            445.17 KB
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0killrvideo                   tags_by_letter               0 bytes            13 bytes
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0killrvideo                   user_credentials             0 bytes            13 bytes
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0killrvideo                   video_ratings_by_user        0 bytes            2.16 MB
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0killrvideo                   video_recommendations        0 bytes            13 bytes
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0killrvideo                   video_event                  0 bytes            13 bytes
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0killrvideo                   users                        0 bytes            3.16 MB
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0killrvideo                   comments_by_video            0 bytes            44.97 MB
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0killrvideo                   video_ratings                0 bytes            87.21 KB
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0killrvideo                   videos_by_tag                0 bytes            640.07 KB
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0killrvideo                   video_recommendations_by_video0 bytes            13 bytes
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0killrvideo                   user_videos                  0 bytes            70.96 KB
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0killrvideo                   latest_videos                0 bytes            13 bytes
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0system_auth                  roles                        0 bytes            13 bytes
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0system_auth                  role_members                 0 bytes            13 bytes
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0system_auth                  resource_role_permissons_index0 bytes            13 bytes
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0system_auth                  role_permissions             0 bytes            13 bytes
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0system_traces                sessions                     0 bytes            13 bytes
+snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0system_traces                events                       0 bytes            13 bytes
+
+Total TrueDiskSpaceUsed: 0 bytes
+
+[same for the other 2 nodes]
+...
+```
+
+Example to see that the {{ cassandra22x_local_archive_path }} is cleared for the snapshot:
+```
+[root@ansible ~]# ansible cluster22 -m shell -a "find {{ cassandra22x_local_archive_path }} -name '*snapshot_*' -not -name 'snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0*'"
+cass1.deltakappa.com | CHANGED | rc=0 >>
+
+
+cass3.deltakappa.com | CHANGED | rc=0 >>
+
+
+cass2.deltakappa.com | CHANGED | rc=0 >>
+```
+
+Example to see that the {{ cassandra22x_log_path }} is cleared for the snapshot:
+```
+[root@ansible ~]# ansible cluster22 -m shell -a "find {{ cassandra22x_log_path }} -name '*snapshot_*' -not -name 'snapshot_e6d8938e-3f79-4362-9be2-798b7659bda0*'"
+cass3.deltakappa.com | CHANGED | rc=0 >>
+
+
+cass2.deltakappa.com | CHANGED | rc=0 >>
+
+
+cass1.deltakappa.com | CHANGED | rc=0 >>
+
+```
+
+### Playbook to rsync the local archive to the remote archive
 operate_archive_rsync.yml
 
 ## Restore Automation Playbooks
