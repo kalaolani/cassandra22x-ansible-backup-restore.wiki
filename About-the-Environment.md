@@ -189,7 +189,7 @@ auto_snapshot: false
 [root@ansible ansible]# ansible-playbook playbooks/cluster22/cassandra22x_operate_rolling_restart.yml
 ```
 
-### Diagram
+### Diagram of cluster22 and cluster220 environments
 ![](cluster22_cluster220_env1.jpg)
 
 #### Notes on using cluster22 to create cluster220
