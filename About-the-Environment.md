@@ -414,3 +414,8 @@ Cluster Information:
 ```
 
 **cluster220 is now ready to go!**
+
+TODO ... About clusterx
+
+### Diagram of cluster220 and clusterx environments
+![](cluster220_clusterx_env2.jpg)
