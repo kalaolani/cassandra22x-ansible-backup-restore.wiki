@@ -190,7 +190,7 @@ auto_snapshot: false
 ```
 
 ### Diagram
-![](SampleEnv.jpg)
+![](cluster22_cluster220_env1.jpg)
 
 #### Notes on using cluster22 to create cluster220
 create the following environment where you can switch between cluster22 and cluster220
