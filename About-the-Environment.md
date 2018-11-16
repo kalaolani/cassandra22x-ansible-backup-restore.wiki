@@ -357,7 +357,7 @@ ansible cluster220-m shell -a"systemctl start cassandra"
 ```
 ansible cluster220-m shell -a"nodetool status"
 cass30.deltakappa.com | CHANGED | rc=0 >>
-Datacenter: deltakappa
+Datacenter: datacenter2201
 ======================
 Status=Up/Down
 |/ State=Normal/Leaving/Joining/Moving
@@ -367,7 +367,7 @@ UN  10.10.10.57  102.2 KB   256          62.9%             d8d043e2-dec2-4fa8-81
 UN  10.10.10.55  115.37 KB  256          69.1%             285a5a60-2875-42e8-ac62-6f71cabb8268  rack1
 
 cass20.deltakappa.com | CHANGED | rc=0 >>
-Datacenter: deltakappa
+Datacenter: datacenter2201
 ======================
 Status=Up/Down
 |/ State=Normal/Leaving/Joining/Moving
@@ -377,7 +377,7 @@ UN  10.10.10.57  88.22 KB   256          62.9%             d8d043e2-dec2-4fa8-81
 UN  10.10.10.55  115.37 KB  256          69.1%             285a5a60-2875-42e8-ac62-6f71cabb8268  rack1
 
 cass10.deltakappa.com | CHANGED | rc=0 >>
-Datacenter: deltakappa
+Datacenter: datacenter2201
 ======================
 Status=Up/Down
 |/ State=Normal/Leaving/Joining/Moving
