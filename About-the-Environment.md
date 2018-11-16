@@ -42,7 +42,7 @@ Generation No          : 1539965741
 Uptime (seconds)       : 15402
 Heap Memory (MB)       : 121.97 / 486.00
 Off Heap Memory (MB)   : 0.17
-Data Center            : deltakappa
+Data Center            : datacenter221
 Rack                   : rack1
 Exceptions             : 0
 Key Cache              : entries 40, size 3.6 KB, capacity 24 MB, 167 hits, 208 requests, 0.803 recent hit rate, 14400 save period in seconds
@@ -60,7 +60,7 @@ Generation No          : 1539965809
 Uptime (seconds)       : 15375
 Heap Memory (MB)       : 113.43 / 486.00
 Off Heap Memory (MB)   : 0.20
-Data Center            : deltakappa
+Data Center            : datacenter221
 Rack                   : rack1
 Exceptions             : 0
 Key Cache              : entries 49, size 6.84 KB, capacity 24 MB, 163 hits, 225 requests, 0.724 recent hit rate, 14400 save period in seconds
@@ -78,7 +78,7 @@ Generation No          : 1539965669
 Uptime (seconds)       : 15504
 Heap Memory (MB)       : 258.73 / 486.00
 Off Heap Memory (MB)   : 0.17
-Data Center            : deltakappa
+Data Center            : datacenter221
 Rack                   : rack1
 Exceptions             : 0
 Key Cache              : entries 46, size 4.15 KB, capacity 24 MB, 174 hits, 239 requests, 0.728 recent hit rate, 14400 save period in seconds
@@ -91,7 +91,7 @@ Token                  : (invoke with -T/--tokens to see all 256 tokens)
 ansible cluster22 -a"nodetool status" output
 
 cass2.deltakappa.com | CHANGED | rc=0 >>
-Datacenter: deltakappa
+Datacenter: datacenter221
 ======================
 Status=Up/Down
 |/ State=Normal/Leaving/Joining/Moving
@@ -101,7 +101,7 @@ UN  10.10.10.52  113.73 MB  256          100.0%            fbf6aa22-51af-4b79-86
 UN  10.10.10.53  111.31 MB  256          100.0%            0222aa0b-a9d0-41cb-8fce-0b0b94d17ba8  rack1
 
 cass3.deltakappa.com | CHANGED | rc=0 >>
-Datacenter: deltakappa
+Datacenter: datacenter221
 ======================
 Status=Up/Down
 |/ State=Normal/Leaving/Joining/Moving
@@ -111,7 +111,7 @@ UN  10.10.10.52  113.73 MB  256          100.0%            fbf6aa22-51af-4b79-86
 UN  10.10.10.53  111.31 MB  256          100.0%            0222aa0b-a9d0-41cb-8fce-0b0b94d17ba8  rack1
 
 cass1.deltakappa.com | CHANGED | rc=0 >>
-Datacenter: deltakappa
+Datacenter: datacenter221
 ======================
 Status=Up/Down
 |/ State=Normal/Leaving/Joining/Moving
@@ -190,8 +190,6 @@ auto_snapshot: false
 ```
 
 ### Diagram
-
-![](https://github.com/kalaolani/cassandra22x-ansible-backup-restore/blob/master/SampleEnv.jpg)
 
 #### Notes on using cluster22 to create cluster220
 create the following environment where you can switch between cluster22 and cluster220
@@ -332,6 +330,8 @@ ansible cluster220 -m shell -a"sed -i 's/cass1.deltakappa.com/cass10.deltakappa.
 ansible cluster220 -m shell -a"sed -i 's/cass2.deltakappa.com/cass20.deltakappa.com/g' {{ cassandra22x_yaml }}"
 ansible cluster220 -m shell -a"sed -i 's/cass3.deltakappa.com/cass30.deltakappa.com/g' {{ cassandra22x_yaml }}"
 
+Use Ansible and sed to change the datacenter in cassandra-rackdc.properties from datacenter221 to datacenter2201.
+
 ansible cluster220 -m shell -a"grep 'listen_address\: cass' {{ cassandra22x_yaml }}"
 ansible cluster220 -m shell -a"grep 'rpc_address\: cass' {{ cassandra22x_yaml }}"
 ```
@@ -412,4 +412,4 @@ Cluster Information:
                 b145475a-02dc-370c-8af7-a9aba2d61362: [10.10.10.56, 10.10.10.57, 10.10.10.55]
 ```
 
-**cluster220is now ready to go!**
+**cluster220 is now ready to go!**
